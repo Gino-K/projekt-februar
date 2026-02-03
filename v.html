@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Für dich...</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>❤️</text></svg>">
+    <style>
+        :root {
+            --color-primary: #e91e63;
+            --color-secondary: #ff6090;
+            --bg-gradient: linear-gradient(135deg, #fff0f3 0%, #ffebee 100%);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden; 
+        }
+
+        .hidden {
+            display: none !important;
+            opacity: 0;
+        }
+
+        /* --- Container Styles --- */
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 3rem 2rem;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(233, 30, 99, 0.15);
+            max-width: 90%;
+            width: 380px;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 193, 227, 0.5);
+            transition: opacity 0.5s ease-in-out;
+            z-index: 10;
+            
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #c2185b;
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+            font-weight: 700;
+            width: 100%;
+        }
+
+        p.intro-text {
+            font-size: 1.1rem;
+            color: #555;
+            margin-bottom: 2.5rem;
+            line-height: 1.6;
+        }
+
+        /* Style für den Brownie Text am Ende */
+        p.final-text {
+            font-size: 1.2rem;
+            color: #333;
+            margin-top: 1.5rem;
+            line-height: 1.6;
+            font-weight: 500;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Herz Animationen --- */
+        .main-heart {
+            font-size: 70px;
+            margin-bottom: 15px;
+            display: inline-block;
+            animation: heartbeat 1.2s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+
+        @keyframes intense-pulse {
+            0% { transform: scale(1); box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3); }
+            50% { transform: scale(1.1); box-shadow: 0 10px 40px rgba(233, 30, 99, 0.6); }
+            100% { transform: scale(1); box-shadow: 0 4px 15px rgba(233, 30, 99, 0.3); }
+        }
+
+        /* --- Buttons --- */
+        .button-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            min-height: 140px;
+            position: relative;
+            justify-content: center;
+            width: 100%;
+        }
+
+        button {
+            padding: 14px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: all 0.3s ease; 
+            white-space: nowrap; 
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--color-primary), var(--color-secondary));
+            color: white;
+            z-index: 20;
+        }
+        
+        .btn-primary:hover { transform: translateY(-3px); }
+
+        #yesBtn.pulse-hard {
+            animation: intense-pulse 0.8s ease-in-out infinite;
+        }
+
+        #noBtn {
+            background-color: #b0bec5;
+            color: #455a64;
+            z-index: 1000; 
+            position: relative;
+            width: 220px; 
+            transition: top 0.4s ease, left 0.4s ease, opacity 0.5s;
+        }
+
+        /* --- Toast Pop-up --- */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: rgba(51, 51, 51, 0.95);
+            color: #fff;
+            text-align: center;
+            border-radius: 12px;
+            padding: 16px 20px;
+            position: fixed;
+            z-index: 2000; 
+            left: 50%;
+            top: 30px;
+            transform: translateX(-50%);
+            font-size: 0.95rem;
+            opacity: 0;
+            transition: all 0.5s;
+        }
+        #toast.show { visibility: visible; opacity: 1; top: 50px; }
+
+        /* --- Schwebende Herzen Explosion --- */
+        .floating-heart {
+            position: fixed;
+            top: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            animation: floatUp linear forwards;
+            opacity: 0.8;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="landing-page">
+        <div class="main-heart">💌</div>
+        <h1>Hey Schatz...</h1>
+        <p class="intro-text">Bald ist Valentinstag und es fehlt noch die richtige Einladung...<br><br>Deswegen hier als kleine Website.</p>
+        <button class="btn-primary" id="startBtn" style="width: 220px;">Weiter...&rarr;</button>
+    </div>
+
+    <div class="container hidden" id="question-page">
+        <div class="main-heart">❤️</div>
+        <h1 id="headline">Willst du mein Valentinstag sein?</h1>
+        
+        <div class="button-wrapper" id="btnWrapper">
+            <button id="noBtn">Nein</button>
+            <button class="btn-primary" id="yesBtn">Ja</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        const landingPage = document.getElementById('landing-page');
+        const questionPage = document.getElementById('question-page');
+        const startBtn = document.getElementById('startBtn');
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const headline = document.getElementById('headline');
+        const toast = document.getElementById('toast');
+        const btnWrapper = document.getElementById('btnWrapper');
+        
+        let attemptCount = 0;
+        let toastTimeout;
+        let yesFontSize = 1.2;
+        let yesPadding = 14;
+
+        // Landing Page Logik
+        startBtn.addEventListener('click', () => {
+            landingPage.style.opacity = '0';
+            setTimeout(() => {
+                landingPage.classList.add('hidden');
+                questionPage.classList.remove('hidden');
+            }, 300);
+        });
+
+        // "Nein" Button Logik
+        function handleNoInteraction() {
+            attemptCount++;
+            
+            growYesButton();
+
+            if (attemptCount === 1) {
+                showToast("Wir wissen beide, dass \"Nein\" nicht funktioniert 😉");
+                dodgeButton();
+            } 
+            else if (attemptCount === 2) {
+                showToast("Hartnäckig... wirklich sehr hartnäckig.");
+                dodgeButton();
+            }
+            else if (attemptCount >= 3) {
+                // FINALE: Explosion
+                noBtn.style.opacity = '0';
+                noBtn.style.pointerEvents = 'none'; 
+                setTimeout(() => { noBtn.style.display = 'none'; }, 500);
+                yesBtn.classList.add('pulse-hard');
+                yesBtn.innerHTML = "JETZT ABER JA! ❤️";
+            }
+        }
+
+        // Ja-Button wachsen lassen
+        function growYesButton() {
+            yesFontSize += 0.4;
+            yesPadding += 5;
+            
+            yesBtn.style.fontSize = yesFontSize + 'rem';
+            yesBtn.style.padding = yesPadding + 'px ' + (yesPadding * 2) + 'px';
+            
+            const texts = ["Ja", "Bestimmt Ja", "Auf jeden Fall Ja!!", "BITTE JA!"];
+            if (attemptCount < texts.length) {
+                yesBtn.innerHTML = texts[attemptCount];
+            }
+        }
+
+        function dodgeButton() {
+            if (noBtn.parentNode !== document.body) {
+                const rect = noBtn.getBoundingClientRect();
+                noBtn.style.left = rect.left + 'px';
+                noBtn.style.top = rect.top + 'px';
+                noBtn.style.width = rect.width + 'px';
+                document.body.appendChild(noBtn);
+                noBtn.style.position = 'fixed';
+            }
+
+            const padding = 50; 
+            const minX = padding;
+            const maxX = window.innerWidth - noBtn.offsetWidth - padding;
+            const minY = padding;
+            const maxY = window.innerHeight - noBtn.offsetHeight - padding;
+
+            const randomX = Math.random() * (maxX - minX) + minX;
+            const randomY = Math.random() * (maxY - minY) + minY;
+
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        noBtn.addEventListener('click', handleNoInteraction);
+
+        // "Ja" Button Logik - HIER IST DIE MAGIE FÜR DEN SCHLUSS
+        yesBtn.addEventListener('click', () => {
+            btnWrapper.style.display = 'none';
+            noBtn.style.display = 'none'; 
+            
+            // Text basierend auf Anzahl der Nein-Versuche
+            if (attemptCount === 0) {
+                headline.innerHTML = "Juhu! Ich freue mich riesig! ❤️";
+            } else if (attemptCount < 3) {
+                headline.innerHTML = "Puuuhhh... hoffe du wolltest nur wissen, was bei Nein passiert 😅";
+            } else {
+                headline.innerHTML = "Sorry, \"Nein\" hat kurz den Dracula gemacht... 💥";
+            }
+
+            // Der Brownie Text kommt IMMER drunter
+            const finalText = document.createElement('p');
+            finalText.className = "final-text";
+            finalText.innerHTML = "Freu mich auf unser Wochenende!!<br>Gönn dir den Brownie 😇";
+            headline.after(finalText);
+
+            createHeartExplosion();
+        });
+
+        // Herzen Explosion
+        function createHeartExplosion() {
+            const heartTypes = ['❤️', '💖', '🫀', '🌹']; 
+            const numberOfHearts = 60;
+
+            for (let i = 0; i < numberOfHearts; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('floating-heart');
+                heart.innerHTML = heartTypes[Math.floor(Math.random() * heartTypes.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 30 + 20) + 'px'; 
+                const duration = Math.random() * 3 + 3;
+                heart.style.animationDuration = duration + 's';
+                document.body.appendChild(heart);
+                setTimeout(() => { heart.remove(); }, duration * 1000);
+            }
+        }
+
+        function showToast(message) {
+            clearTimeout(toastTimeout);
+            toast.innerText = message;
+            toast.className = "show";
+            toastTimeout = setTimeout(() => { 
+                toast.className = toast.className.replace("show", ""); 
+            }, 3000);
+        }
+
+        document.addEventListener('touchmove', function (event) {
+            if (event.scale !== 1) { event.preventDefault(); }
+        }, { passive: false });
+    </script>
+</body>
+</html>
